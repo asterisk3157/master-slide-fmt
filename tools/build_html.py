@@ -106,6 +106,9 @@ def build(deck, src):
 
     # 体裁と，日付・図の自動縮小のスクリプトを入れる
     css = (HERE / 'base.css').read_text(encoding='utf-8') + '\n' + th['css']
+    if cfg.get('css'):                                     # プロファイルの CSS．資料の <style> が後に来るので，資料の側で上書きできる
+        pcss = Path(cfg['css']).read_text(encoding='utf-8')
+        css += '\n' + re.sub(r'</(style)', r'<\\/\1', pcss, flags=re.I)   # プロファイルの名前は HTML に書かない（資料は人に渡す）
     head = '<style id="msf-theme">\n%s\n</style>\n' % css + (MATHJAX + '\n' if mathjax else '')
     i = s.find('<style'); j = s.find('</head>')
     at = i if 0 <= i < j else j
@@ -117,7 +120,7 @@ def build(deck, src):
     s = (s[:k] + tail + s[k:]) if k >= 0 else s + tail
     (deck / f'{name}.html').write_text(s, encoding='utf-8')
     (deck / '.build' / 'resolved.json').write_text(json.dumps({'config': cfg, 'theme': th['resolved']}, ensure_ascii=False, indent=1), encoding='utf-8')
-    (deck / '.build' / 'theme.css').write_text(th['css'], encoding='utf-8')
+    (deck / '.build' / 'theme.css').write_text(th['css'] + ('\n' + pcss if cfg.get('css') else ''), encoding='utf-8')
 
     p = cfg['_profile']
     print(f'{name}.html: プロファイル {p["name"]}（{p["reason"]}）/ マスター {Path(cfg["master"]).name}（{master["size"]["aspect"]}，'

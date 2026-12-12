@@ -157,7 +157,7 @@ Artifact（claude.ai のページ）とコメント（ArtifactComments）を使�
 | `math.font` / `.preamble` / `.pptx` / `.plugin` | sans / "" / office / "" | 式の書体（sans = Arial 風 / serif），LaTeX のプリアンブルに足す行，パワポの絵の式（office = PowerPoint の数式。pandoc で変換 / image = 画像），パワポで絵の式を置く Python のファイル（プロファイルのフォルダからの相対でよい。`add(slide, tex, size_pt, color, (x, y, w, h))` で置き，置けなければ例外。無ければ画像） |
 | `chrome` | 自動で探す | Chrome / Chromium の場所 |
 
-プロファイル（`profile.json`）にだけ書く項目: `name`，`description`（Claude が選ぶときに読む），`match.paths`（当てはまるディレクトリ。`~/research/**` の形）と `match.hints`（話題の語），`master`，`style_guide`，`new_deck.cover_title` / `cover_sub`（ひな形の表紙。`{date}` は今日），`private_words`（公開前チェックで探す語）。
+プロファイル（`profile.json`）にだけ書く項目: `name`，`description`（Claude が選ぶときに読む），`match.paths`（当てはまるディレクトリ。`~/research/**` の形）と `match.hints`（話題の語），`master`，`style_guide`，`css`（CSS ファイルのパス。プロファイルのフォルダからの相対でよい。build がその中身を資料の `<style>` より前に埋め込むので，表の色など，そのプロファイルの資料で毎回使う体裁を書く。資料の `<style>` で上書きできる。中身はコメントも含めてそのまま HTML に入り，`url()` の画像は埋め込まれない），`new_deck.cover_title` / `cover_sub`（ひな形の表紙。`{date}` は今日），`private_words`（公開前チェックで探す語）。
 
 ## 7. 確かめ方
 
