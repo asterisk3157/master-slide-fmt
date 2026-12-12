@@ -10,7 +10,7 @@
   3. <スキル>/profiles/                      … gitignore で公開から外れる
   4. <スキル>/examples/                      … 公開の見本（架空の名前だけ）
 """
-import copy, fnmatch, json, os
+import copy, fnmatch, json, os, sys
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
@@ -106,7 +106,7 @@ def which(directory):
 
 # ------------------------------------------------------------------ 資料の設定を解決する
 def resolve(deck_dir, profile=None):
-    """資料のフォルダの設定を，プロファイルと既定値に重ねて返す．master と style_guide は絶対パスにする"""
+    """資料のフォルダの設定を，プロファイルと既定値に重ねて返す．master・style_guide・css は絶対パスにする"""
     d = Path(deck_dir).resolve()
     deck = {}
     f = d / DECK_CONFIG
@@ -128,6 +128,11 @@ def resolve(deck_dir, profile=None):
     cfg['master'] = str(Path(master).resolve())
     sg = prof.get('style_guide')
     cfg['style_guide'] = str((pdir / sg).resolve()) if sg else None
+    for where, c in ((f, deck), (pdir / 'profile.json の config', prof.get('config', {}))):
+        if 'css' in c: print(f'  注意: {where} の "css" は使わない（profile.json の一番上に書く）', file=sys.stderr)
+    pc = prof.get('css')                                   # プロファイルの CSS（表の色など）．資料の <style> より前に入る
+    cfg['css'] = str((pdir / Path(pc).expanduser()).resolve()) if pc else None
+    if cfg['css'] and not Path(cfg['css']).is_file(): raise SystemExit(f'プロファイルの CSS が見つからない: {cfg["css"]}')
     if cfg['math'].get('plugin'):                          # 式のプラグインは，プロファイルのフォルダからの相対でもよい
         cfg['math']['plugin'] = str((pdir / Path(cfg['math']['plugin']).expanduser()).resolve())
     cfg['_profile'] = {'name': name, 'dir': str(pdir), 'source': prof['_source'], 'reason': reason, 'description': prof.get('description', '')}
